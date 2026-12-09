@@ -474,12 +474,14 @@ $config1 = [
                                     </div>
                                 </div>                                        
                                 <div class="col-4 mb-1 py-2"> 
-                                    <label class="labelforms"><b>Google Analytics (vista da propriedade):</b></label>
-                                    <input type="text" class="form-control text-muted" name="analytics_view" value="{{old('analytics_view') ?? $config->analytics_view}}">
+                                    <label class="labelforms"><b>Google Analytics (Property ID GA4):</b></label>
+                                    <input type="text" class="form-control text-muted" name="analytics_view" value="{{old('analytics_view') ?? $config->analytics_view}}" placeholder="Ex.: 328194410">
+                                    <small class="text-muted">O painel usa o <code>ANALYTICS_PROPERTY_ID</code> do .env; este campo é o fallback.</small>
                                 </div>
                                 <div class="col-4 mb-1 py-2"> 
-                                    <label class="labelforms"><b>Google Analytics (Tag Mananger Id):</b></label>
-                                    <input type="text" class="form-control text-muted" name="tagmanager_id" value="{{old('tagmanager_id') ?? $config->tagmanager_id}}">
+                                    <label class="labelforms"><b>Google Analytics (ID de medição do site):</b></label>
+                                    <input type="text" class="form-control text-muted" name="tagmanager_id" value="{{old('tagmanager_id') ?? $config->tagmanager_id}}" placeholder="Ex.: G-XXXXXXXXXX">
+                                    <small class="text-muted">Use o ID <code>G-...</code> do fluxo de dados GA4. O antigo <code>UA-...</code> não coleta mais dados.</small>
                                 </div>
                                 <div class="col-4 mb-1 acoes text-right py-2"> 
                                     <a data-id="{{$config->id}}" href="javascript:void(0)" class="btn {{ ($diferenca >= 30 ? 'btn-warning' : 'btn-success disabled') }} btn-flat btn_sitemap">{!! ($diferenca >= 30 ? '<i class="fas fa-exclamation-triangle"></i> Sitemap Desatualizado' : '<i class="fas fa-check"></i> Sitemap Atualizado') !!}</a>
