@@ -85,6 +85,12 @@ Mantenha este arquivo atualizado ao concluir tarefas estruturais, correções de
 - Adicionado seletor de período (7/30/90/180/365 dias).
 - Campos de configuração do GA4 no painel foram renomeados e documentados.
 
+### Correções adicionais
+
+- Corrigido erro na listagem do blog quando não há posts (`$posts[0]` em coleção vazia).
+- A tela de configurações não quebra mais quando as tabelas `estados`/`cidades` não existem na base local.
+- Smoke tests HTTP validaram home, blog, atendimento, dashboard, configurações e formulário de e-mail do painel.
+
 ### Documentação e agente
 
 - Criado `.opencode/agents/fecampea.md` com instruções especializadas do projeto.
@@ -96,7 +102,7 @@ Mantenha este arquivo atualizado ao concluir tarefas estruturais, correções de
 1. **Produção:** conferir se `Configuracoes::tagmanager_id` está com o ID `G-...` e se `analytics_view` aponta para a property GA4 correta.
 2. **Produção:** garantir `ANALYTICS_PROPERTY_ID`, `ANALYTICS_CREDENTIALS_BASE64`, `R2_*` e `MAILTRAP_*` no `.env`.
 3. **Produção:** rodar `composer dump-autoload` após a mudança do helper para `autoload.files`.
-4. **Banco local:** a tabela `post_gb` não existe no banco de desenvolvimento atual, embora as migrations a criem. Se a galeria de posts falhar, rode as migrations pendentes.
+4. **Banco local:** a tabela `post_gb` não existe no banco de desenvolvimento atual, embora as migrations a criem; `estados`/`cidades` também podem faltar. As telas agora toleram a ausência dessas tabelas, mas a galeria de imagens e a seleção de cidades só funcionam após rodar as migrations/importar os dados.
 5. **Mailtrap:** o remetente precisa pertencer a um domínio verificado na conta. Hoje o projeto usa `atendimento@sportplan.com.br`.
 6. **Analytics:** a conta de serviço precisa ter acesso de leitura à property GA4. O erro de permissão é exibido no painel com orientação.
 7. **Segurança:** as credenciais do `.env` não devem ser comitadas. O `.gitignore` já protege o arquivo; revise antes de publicar o repositório.

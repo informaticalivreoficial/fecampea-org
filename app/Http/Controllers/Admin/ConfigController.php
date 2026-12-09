@@ -20,8 +20,16 @@ class ConfigController extends Controller
     public function editar()
     {
         $config = Configuracoes::where('id', '1')->first();
-        $estados = Estados::orderBy('estado_nome', 'ASC')->get();
-        $cidades = Cidades::orderBy('cidade_nome', 'ASC')->get();
+
+        try {
+            $estados = Estados::orderBy('estado_nome', 'ASC')->get();
+            $cidades = Cidades::orderBy('cidade_nome', 'ASC')->get();
+        } catch (\Throwable $e) {
+            // Em bases locais antigas as tabelas de estados/cidades podem
+            // não existir; a tela continua funcional com as listas vazias.
+            $estados = collect();
+            $cidades = collect();
+        }
 
         $templates = Template::orderBy('created_at', 'DESC')
                 ->available()
