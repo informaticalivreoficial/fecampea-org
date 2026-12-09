@@ -23,9 +23,8 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
 
     //**************************** Emails ********************************************/
     Route::get('/atendimento', [WebController::class, 'atendimento'])->name('atendimento');
-    Route::get('/sendEmail', [SendEmailController::class, 'sendEmail'])->name('sendEmail');
-    Route::get('/sendNewsletter', [SendEmailController::class, 'sendNewsletter'])->name('sendNewsletter');
-    Route::get('/sendFormCaptacao', [SendEmailController::class, 'sendFormCaptacao'])->name('sendFormCaptacao');
+    Route::post('/sendEmail', [SendEmailController::class, 'sendEmail'])->middleware('throttle:10,1')->name('sendEmail');
+    Route::post('/sendNewsletter', [SendEmailController::class, 'sendNewsletter'])->middleware('throttle:10,1')->name('sendNewsletter');
 
     //****************************** Blog ***********************************************/
     Route::get('/blog/artigo/{slug}', [WebController::class, 'artigo'])->name('blog.artigo');
@@ -48,7 +47,7 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
     Route::get('/sitemap', [WebController::class, 'sitemap'])->name('sitemap');
 
     //****************************** Parceiros *********************************************/
-    Route::get('/sendEmailParceiro', [SendEmailController::class, 'sendEmailParceiro'])->name('sendEmailParceiro');
+    Route::post('/sendEmailParceiro', [SendEmailController::class, 'sendEmailParceiro'])->middleware('throttle:10,1')->name('sendEmailParceiro');
     Route::get('/parceiro/{slug}', [WebController::class, 'parceiro'])->name('parceiro');
     Route::get('/parceiros', [WebController::class, 'parceiros'])->name('parceiros');
 

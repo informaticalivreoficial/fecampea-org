@@ -30,9 +30,12 @@ class AdminSend extends Mailable
      */
     public function build()
     {
+        $fromAddress = config('mail.from.address') ?: $this->data['reply_email'];
+        $fromName = config('mail.from.name') ?: $this->data['reply_name'];
+
         $this->replyTo($this->data['reply_email'], $this->data['reply_name']);
-        $this->to($this->data['destinatario_email'], $this->data['reply_name']);
-        $this->from($this->data['reply_email'], $this->data['reply_name']);
+        $this->to($this->data['destinatario_email'], $this->data['destinatario_nome'] ?? $this->data['reply_name']);
+        $this->from($fromAddress, $fromName);
         $this->subject($this->data['assunto']);
         if(!empty($this->data['copiapara'])){
             $this->cc($this->data['copiapara']);

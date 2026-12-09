@@ -224,7 +224,7 @@
                 $.ajax({
                     url: "{{ route('web.sendNewsletter') }}",
                     data: dataString,
-                    type: 'GET',
+                    type: 'POST',
                     dataType: 'JSON',
                     beforeSend: function(){
                         form.find("#js-subscribe-btn").attr("disabled", true);
@@ -239,9 +239,10 @@
                             form.find('#js-newsletter-result').html('<div class="alert alert-danger error-msg">'+ response.error +'</div>');
                             form.find('.error-msg').fadeIn();                    
                         }else{
-                            form.find('#js-newsletter-result').html('<div class="alert alert-success error-msg">'+ response.sucess +'</div>');
-                            form.find('.error-msg').fadeIn();                    
-                            form.find('input[class!="noclear"]').val('');
+                            var mensagem = response.success || response.sucess;
+                            form.find('#js-newsletter-result').html('<div class="alert alert-success error-msg">'+ mensagem +'</div>');
+                            form.find('.error-msg').fadeIn();
+                            form.find('input[type="text"]').not('.noclear').val('');
                             form.find('.form_hide').fadeOut(500);
                         }
                     },

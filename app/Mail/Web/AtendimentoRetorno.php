@@ -31,9 +31,12 @@ class AtendimentoRetorno extends Mailable
      */
     public function build()
     {
+        $fromAddress = config('mail.from.address') ?: $this->retorno['siteemail'];
+        $fromName = config('mail.from.name') ?: $this->retorno['sitename'];
+
         return $this->replyTo($this->retorno['siteemail'], $this->retorno['sitename'])
             ->to($this->retorno['reply_email'], $this->retorno['reply_name'])
-            ->from($this->retorno['siteemail'], $this->retorno['sitename'])
+            ->from($fromAddress, $fromName)
             ->subject('#Atendimento: ' . $this->retorno['sitename'])
             ->markdown('emails.atendimento-retorno', [
                 'nome' => $this->retorno['reply_name'],

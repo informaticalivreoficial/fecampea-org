@@ -64,7 +64,7 @@
             $.ajax({
                 url: "{{ route('web.sendEmail') }}",
                 data: dataString,
-                type: 'GET',
+                type: 'POST',
                 dataType: 'JSON',
                 beforeSend: function(){
                     form.find("#js-contact-btn").attr("disabled", true);
@@ -79,10 +79,10 @@
                         form.find('#js-contact-result').html('<div class="alert alert-danger error-msg">'+ resposta.error +'</div>');
                         form.find('.error-msg').fadeIn();                    
                     }else{
-                        form.find('#js-contact-result').html('<div class="alert alert-success error-msg">'+ resposta.sucess +'</div>');
-                        form.find('.error-msg').fadeIn();                    
-                        form.find('input[class!="noclear"]').val('');
-                        form.find('textarea[class!="noclear"]').val('');
+                        var mensagem = resposta.success || resposta.sucess;
+                        form.find('#js-contact-result').html('<div class="alert alert-success error-msg">'+ mensagem +'</div>');
+                        form.find('.error-msg').fadeIn();
+                        form.find('input[type="text"], textarea').not('.noclear').val('');
                         form.find('.form_hide').fadeOut(500);
                     }
                 },

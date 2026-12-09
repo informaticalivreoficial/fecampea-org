@@ -31,9 +31,12 @@ class Atendimento extends Mailable
      */
     public function build()
     {
+        $fromAddress = config('mail.from.address') ?: $this->data['siteemail'];
+        $fromName = config('mail.from.name') ?: $this->data['sitename'];
+
         return $this->replyTo($this->data['reply_email'], $this->data['reply_name'])
             ->to($this->data['siteemail'], $this->data['sitename'])
-            ->from($this->data['siteemail'], $this->data['sitename'])
+            ->from($fromAddress, $fromName)
             ->subject('#Atendimento: ' . $this->data['reply_name'])
             ->markdown('emails.atendimento', [
                 'nome' => $this->data['reply_name'],

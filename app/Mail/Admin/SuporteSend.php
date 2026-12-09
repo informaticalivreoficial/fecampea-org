@@ -30,9 +30,12 @@ class SuporteSend extends Mailable
      */
     public function build()
     {
+        $fromAddress = config('mail.from.address') ?: $this->data['email'];
+        $fromName = config('mail.from.name') ?: $this->data['username'];
+
         $this->replyTo($this->data['email'], $this->data['username']);
         $this->to(env('DESENVOLVEDOR_EMAIL'), $this->data['username']);
-        $this->from($this->data['email'], $this->data['username']);
+        $this->from($fromAddress, $fromName);
         $this->subject('#Solicitação de suporte - '.$this->data['sitename']);
         $this->markdown('admin.email.sendsuporte', [
             'mensagem' => $this->data['mensagem']
