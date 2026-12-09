@@ -36,7 +36,7 @@
                                     </figure>
                                     <h1><a href="{{$item['link']}}">{{$item['titulo']}}</a></h1>
                                     {!! Words($item['desc'], 30) !!}
-                                    <a class="readMore" href="#">Ver Mais</a>
+                                    <a class="readMore" href="{{ $item['link'] }}">Ver Mais</a>
                                 </div>    
                             </article>                            
                         @endforeach

@@ -11,6 +11,7 @@ class ConfigService
 {
     protected $configRepository;
     protected $idConfig = 1;
+    protected $config;
 
     public function __construct(ConfigRepository $configRepository)
     {
@@ -19,17 +20,24 @@ class ConfigService
 
     public function getConfig()
     {
-        $config = $this->configRepository->getConfigById($this->idConfig);
-        return $config;
+        if ($this->config === null) {
+            $this->config = $this->configRepository->getConfigById($this->idConfig);
+        }
+
+        return $this->config;
     }
 
     public function getMetaImg()
     {
-        $config = $this->configRepository->getConfigById($this->idConfig);
-        $image = $config->metaimg;        
-        if(empty($config->metaimg) || !File::exists('../public/storage/' . $image)) {
+        $config = $this->getConfig();
+        $image = $config->metaimg;
+        if (empty($config->metaimg) || !File::exists('../public/storage/' . $image)) {
             return url(asset('backend/assets/images/image.jpg'));
-        } 
-        return Storage::url(Cropper::thumb($config->metaimg, env('METAIMG_WIDTH'), env('METAIMG_HEIGHT')));
+        }
+        return Storage::url(Cropper::thumb(
+            $config->metaimg,
+            (int) config('app.meta_image.width', 800),
+            (int) config('app.meta_image.height', 418)
+        ));
     }
 }

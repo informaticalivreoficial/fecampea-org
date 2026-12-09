@@ -85,37 +85,33 @@ class Post extends Model
         
     public function cover()
     {
-        $images = $this->images();
-        $cover = $images->where('cover', 1)->first(['path']);
-
-        if(!$cover) {
-            $images = $this->images();
-            $cover = $images->first(['path']);
-        }
-
-        if(empty($cover['path']) || !Storage::disk()->exists($cover['path'])) {
-            return url(asset('backend/assets/images/image.jpg'));
-        }
-
-        //return Storage::url(Cropper::thumb($cover['path'], 720, 480));
-        return Storage::url($cover['path']);
+        return $this->coverUrl();
     }
 
     public function nocover()
     {
-        $images = $this->images();
-        $cover = $images->where('cover', 1)->first(['path']);
+        return $this->coverUrl();
+    }
 
-        if(!$cover) {
-            $images = $this->images();
-            $cover = $images->first(['path']);
-        }
+    /**
+     * Retorna a URL da capa usando a relação já carregada quando possível.
+     * Evita uma consulta por imagem e também evita um HEAD no R2 por capa
+     * (o Storage::exists era o principal gargalo das listagens).
+     */
+    private function coverUrl(): string
+    {
+        $images = $this->relationLoaded('images')
+            ? $this->images
+            : $this->images()->get();
 
-        if(empty($cover['path']) || !Storage::disk()->exists($cover['path'])) {
+        $cover = $images->firstWhere('cover', 1) ?: $images->first();
+        $path = $cover->path ?? null;
+
+        if (empty($path)) {
             return url(asset('backend/assets/images/image.jpg'));
         }
 
-        return Storage::url($cover['path']);
+        return Storage::url($path);
     }
     
     public function setStatusAttribute($value)

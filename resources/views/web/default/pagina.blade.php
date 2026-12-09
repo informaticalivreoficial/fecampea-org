@@ -28,9 +28,9 @@
                     <div class="col-sm-6">                      
                         <section class="widget widget_author">
                             <figure>
-                                <img src="{{$post->user->getUrlAvatarAttribute()}}" width="76" height="76" alt="{{$post->user->name}}"/>
+                                <img src="{{ $post->user ? $post->user->getUrlAvatarAttribute() : asset('backend/assets/images/image.jpg') }}" width="76" height="76" alt="{{ optional($post->user)->name ?? 'Redação' }}"/>
                             </figure>
-                            <h3>{{$post->user->name}}</h3>
+                            <h3>{{ optional($post->user)->name ?? 'Redação' }}</h3>
                             <time datetime="{{ Carbon\Carbon::parse($post->created_at)->format('Y-m-d') }}">{{ Carbon\Carbon::parse($post->created_at)->formatLocalized('%d, %B %Y') }}</time>
                         </section>   
                     </div>

@@ -17,6 +17,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Nome de exibição do site
+    |--------------------------------------------------------------------------
+    |
+    | Usado nas metatags de SEO/Open Graph. É diferente de APP_NAME porque
+    | o nome da aplicação também aparece em e-mails e logs.
+    |
+    */
+
+    'site_name' => env('APP_SITE_NAME', 'Fé Campeã'),
+
+    'developer' => [
+        'name' => env('DESENVOLVEDOR', 'Informática Livre'),
+        'url' => env('DESENVOLVEDOR_URL', 'https://informaticalivre.com.br'),
+    ],
+
+    'meta_image' => [
+        'width' => env('METAIMG_WIDTH', 800),
+        'height' => env('METAIMG_HEIGHT', 418),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |

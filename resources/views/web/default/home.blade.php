@@ -21,7 +21,7 @@
                                 <time datetime="{{ Carbon\Carbon::parse($noticia->created_at)->format('Y-m-d') }}" itemprop="datePublished">{{ Carbon\Carbon::parse($noticia->created_at)->formatLocalized('%d, %B %Y') }}</time>
                                 <time class="ds_none" datetime="{{ Carbon\Carbon::parse($noticia->updated_at)->format('Y-m-d') }}" itemprop="dateModified">{{ Carbon\Carbon::parse($noticia->updated_at)->format('d/m/Y') }}</time>
                                 <span class="ds_none" itemprop="author" itemscope itemtype="https://schema.org/Person">
-                                <span itemprop="name">{{$noticia->user->name}}</span></span>
+                                <span itemprop="name">{{ optional($noticia->user)->name ?? 'Redação' }}</span></span>
                                 <span class="ds_none" itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
                                     <span itemprop="name">{{$configuracoes->nomedosite}}</span>
                                     <span itemprop="Logo" itemscope itemtype="https://schema.org/ImageObject">
@@ -32,7 +32,9 @@
                                     <div class="shareWrapper">
                                         <a href="{{route('web.blog.artigo', ['slug' => $noticia->slug ])}}"></a>
                                     </div>
-                                    <a class="cat-tag" href="{{route('web.blog.categoria', [ 'slug' => $noticia->categoriaObject->slug ])}}">{{$noticia->categoriaObject->titulo}}</a>
+                                    @if ($noticia->categoriaObject)
+                                        <a class="cat-tag" href="{{route('web.blog.categoria', [ 'slug' => $noticia->categoriaObject->slug ])}}">{{$noticia->categoriaObject->titulo}}</a>
+                                    @endif
                                 </div>
                             </header>
                         </article>
@@ -57,7 +59,7 @@
                                     </h3>
                                     <time itemprop="datePublished" datetime="{{ Carbon\Carbon::parse($noticia->created_at)->format('Y-m-d') }}">{{ Carbon\Carbon::parse($noticia->created_at)->formatLocalized('%d, %B %Y') }}</time>                                
                                     <time class="ds_none" datetime="{{ Carbon\Carbon::parse($noticia->updated_at)->format('Y-m-d') }}" itemprop="dateModified">{{ Carbon\Carbon::parse($noticia->updated_at)->format('d/m/Y') }}</time>
-                                    <span class="ds_none" itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">{{$noticia->user->name}}</span></span>
+                                    <span class="ds_none" itemprop="author" itemscope itemtype="https://schema.org/Person"><span itemprop="name">{{ optional($noticia->user)->name ?? 'Redação' }}</span></span>
                                     <span class="ds_none" itemprop="publisher" itemscope itemtype="https://schema.org/Organization">
                                         <span itemprop="name">{{$configuracoes->nomedosite}}</span>
                                         <span itemprop="Logo" itemscope itemtype="https://schema.org/ImageObject">

@@ -30,4 +30,15 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'facebook' => [
+        'page' => env('CLIENT_SOCIAL_FACEBOOK_PAGE'),
+        'author' => env('CLIENT_SOCIAL_FACEBOOK_AUTHOR'),
+        'app_id' => env('CLIENT_SOCIAL_FACEBOOK_APP'),
+    ],
+
+    'twitter' => [
+        'creator' => env('CLIENT_SOCIAL_TWITTER_CREATOR'),
+        'publisher' => env('CLIENT_SOCIAL_TWITTER_PUBLISHER'),
+    ],
+
 ];

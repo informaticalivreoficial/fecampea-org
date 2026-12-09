@@ -43,6 +43,11 @@ class CatPost extends Model
         return $this->hasMany(CatPost::class, 'id_pai', 'id');
     }
 
+    public function posts()
+    {
+        return $this->hasMany(Post::class, 'categoria', 'id');
+    }
+
     /**
      * Accerssors and Mutators
      */

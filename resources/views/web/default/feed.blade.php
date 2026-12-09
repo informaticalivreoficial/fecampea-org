@@ -15,8 +15,8 @@
                 <link>{{ url('noticia/'.$noticia->slug) }}</link>
                 <image>{{ $noticia->cover() }}</image>
                 <description><![CDATA[{!! $noticia->getContentWebAttribute() !!}]]></description>
-                <category>{{ $noticia->categoriaObject->titulo }}</category>
-                <author><![CDATA[{{ $noticia->userObject->name }}]]></author>
+                <category>{{ optional($noticia->categoriaObject)->titulo ?? '' }}</category>
+                <author><![CDATA[{{ optional($noticia->userObject)->name ?? 'Redação' }}]]></author>
                 <guid>{{ $noticia->id }}</guid>
                 <pubDate>{{ $noticia->created_at }}</pubDate>
             </item>
@@ -28,8 +28,8 @@
                 <link>{{ url('blog/artigo/'.$post->slug) }}</link>
                 <image>{{ $post->cover() }}</image>
                 <description><![CDATA[{!! $post->getContentWebAttribute() !!}]]></description>
-                <category>{{ $post->categoriaObject->titulo }}</category>
-                <author><![CDATA[{{ $post->userObject->name }}]]></author>
+                <category>{{ optional($post->categoriaObject)->titulo ?? '' }}</category>
+                <author><![CDATA[{{ optional($post->userObject)->name ?? 'Redação' }}]]></author>
                 <guid>{{ $post->id }}</guid>
                 <pubDate>{{ $post->created_at }}</pubDate>
             </item>
@@ -41,8 +41,8 @@
                 <link>{{ url('pagina/'.$pagina->slug) }}</link>
                 <image>{{ $pagina->cover() }}</image>
                 <description><![CDATA[{!! $pagina->getContentWebAttribute() !!}]]></description>
-                <category>{{ $pagina->categoriaObject->titulo }}</category>
-                <author><![CDATA[{{ $pagina->userObject->name }}]]></author>
+                <category>{{ optional($pagina->categoriaObject)->titulo ?? '' }}</category>
+                <author><![CDATA[{{ optional($pagina->userObject)->name ?? 'Redação' }}]]></author>
                 <guid>{{ $pagina->id }}</guid>
                 <pubDate>{{ $pagina->created_at }}</pubDate>
             </item>

@@ -17,9 +17,9 @@ class RssFeedController extends Controller
 
     public function feed()
     {
-        $posts = Post::orderBy('created_at', 'DESC')->where('tipo', 'artigo')->postson()->limit(10)->get();
-        $paginas = Post::orderBy('created_at', 'DESC')->where('tipo', 'pagina')->postson()->limit(10)->get();
-        $noticias = Post::orderBy('created_at', 'DESC')->where('tipo', 'noticia')->postson()->limit(15)->get();
+        $posts = Post::with(['images', 'userObject', 'categoriaObject'])->orderBy('created_at', 'DESC')->where('tipo', 'artigo')->postson()->limit(10)->get();
+        $paginas = Post::with(['images', 'userObject', 'categoriaObject'])->orderBy('created_at', 'DESC')->where('tipo', 'pagina')->postson()->limit(10)->get();
+        $noticias = Post::with(['images', 'userObject', 'categoriaObject'])->orderBy('created_at', 'DESC')->where('tipo', 'noticia')->postson()->limit(15)->get();
         
         return response()->view('web.'.$this->configService->getConfig()->template.'.feed', [
             'noticias' => $noticias,

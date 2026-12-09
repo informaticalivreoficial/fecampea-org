@@ -10,22 +10,23 @@
             @if($posts->count() && $posts->count() > 0)
                 <div class="row" style="padding: 3%;"> 
                     @foreach($posts as $post)
+                    @php $rotaPost = $post->tipo === 'noticia' ? 'web.noticia' : 'web.blog.artigo'; @endphp
                     <div class="col-xs-12 col-sm-6 col-md-4 col-lg-4" style="min-height: 360px;">
                         <article>
                             <figure>
-                                <a href="{{route('web.blog.artigo', [ 'slug' => $post->slug ])}}">
+                                <a href="{{route($rotaPost, [ 'slug' => $post->slug ])}}">
                                     <img style="max-height: 219px;" title="{{$post->titulo}}" alt="{{$post->titulo}}" src="{{$post->cover()}}">
                                 </a>
                             </figure>
                             <header>
                                 <h5 style="text-transform: lowercase;">
-                                    <a href="{{route('web.blog.artigo', [ 'slug' => $post->slug ])}}">
+                                    <a href="{{route($rotaPost, [ 'slug' => $post->slug ])}}">
                                         {{$post->titulo}}
                                     </a>
                                 </h5>
                             </header>
                             {!! Words($post->content, 19) !!} 
-                            <b><a href="{{route('web.blog.artigo', [ 'slug' => $post->slug ])}}" class="readMore">Leia+</a></b>
+                            <b><a href="{{route($rotaPost, [ 'slug' => $post->slug ])}}" class="readMore">Leia+</a></b>
                         </article>
                         </div>
                     @endforeach

@@ -56,26 +56,22 @@ class Parceiro extends Model
 	 
 	public function metaimg()
     {
-        $images = $this->images();
-        $metaimg = $images->where('cover', 1)->first(['path']);
+        $images = $this->relationLoaded('images')
+            ? $this->images
+            : $this->images()->get();
 
-        if(!$metaimg) {
-            $images = $this->images();
-            $cover = $images->first(['path']);
+        $metaimg = $images->firstWhere('cover', 1) ?: $images->first();
+
+        if (!empty($metaimg->path)) {
+            return Storage::url($metaimg->path);
         }
 
-        if(empty($metaimg['path']) || !Storage::disk()->exists($metaimg['path'])) {
-            if(empty($this->logomarca) || !Storage::disk()->exists($this->logomarca)) {
-                return url(asset('backend/assets/images/image.jpg'));
-            }
-            return Storage::url($this->logomarca);
-        }
-        return Storage::url($metaimg['path']);
+        return $this->cover();
     }
 
     public function cover()
     {       
-        if(empty($this->logomarca) || !Storage::disk()->exists($this->logomarca)) {
+        if (empty($this->logomarca)) {
             return url(asset('backend/assets/images/image.jpg'));
         }
         return Storage::url($this->logomarca);
@@ -83,10 +79,7 @@ class Parceiro extends Model
 
     public function nocover()
     {       
-        if(empty($this->logomarca) || !Storage::disk()->exists($this->logomarca)) {
-            return url(asset('backend/assets/images/image.jpg'));
-        }
-        return Storage::url($this->logomarca);
+        return $this->cover();
     }
 
     public function setSlug()

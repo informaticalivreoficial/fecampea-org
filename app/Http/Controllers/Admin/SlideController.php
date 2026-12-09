@@ -21,6 +21,20 @@ class SlideController extends Controller
             'slides' => $slides,
         ]);
     }
+
+    public function slideSetStatus(Request $request)
+    {
+        $slide = Slide::find($request->id);
+
+        if (empty($slide)) {
+            return response()->json(['error' => 'Slide não encontrado.'], 404);
+        }
+
+        $slide->status = $request->status;
+        $slide->save();
+
+        return response()->json(['success' => true]);
+    }
     
     public function create()
     {

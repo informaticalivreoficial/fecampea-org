@@ -7,7 +7,7 @@
     
     <meta name="copyright" content="{{$configuracoes->ano_de_inicio}} - {{$configuracoes->nomedosite}}">
     <meta name="language" content="pt-br" /> 
-    <meta name="author" content="{{env('DESENVOLVEDOR')}}"/>
+    <meta name="author" content="{{ config('app.developer.name') }}"/>
     <meta name="designer" content="Renato Montanari">
     <meta name="publisher" content="Renato Montanari">
     <meta name="url" content="{{$configuracoes->dominio}}" />
@@ -90,7 +90,7 @@
 							<li class="parent"> <a >Modalidades &nbsp;<img src="{{url('frontend/assets/images/seta.png')}}" /></a>
 								<ul class="lg-submenu">
 									@foreach ($catnoticias as $catn)
-										@if ($catn->countposts() >= 1)
+										@if (($catn->posts_count ?? $catn->countposts()) >= 1)
 											<li> <a href="{{route('web.blog.categoria', [ 'slug' => $catn->slug ])}}"><i class="fa fa-angle-double-right"></i> {{$catn->titulo}}</a></li>
 										@endif										
 									@endforeach																	
@@ -184,7 +184,7 @@
                                 <div class="rights">
                                     &copy; {{$configuracoes->ano_de_inicio}} - {{date('Y')}} <strong>{{$configuracoes->nomedosite}}</strong>. - Todos os direitos reservados.
                                     <p class="font-accent">
-                                        <span class="small text-silver-dark">Feito com <i style="color:red;" class="fa fa-heart"></i> por <a style="color:#fff;" target="_blank" href="{{env('DESENVOLVEDOR_URL')}}">{{env('DESENVOLVEDOR')}}</a></span>
+                                        <span class="small text-silver-dark">Feito com <i style="color:red;" class="fa fa-heart"></i> por <a style="color:#fff;" target="_blank" href="{{ config('app.developer.url') }}">{{ config('app.developer.name') }}</a></span>
                                     </p>
                                 </div>
                             </div>
@@ -263,11 +263,14 @@
         @yield('js')
     @endif
     
-    <script async src="https://www.googletagmanager.com/gtm.js?id=G-SZFR4NYCF5"></script>
+    @if(!empty($configuracoes->tagmanager_id))
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $configuracoes->tagmanager_id }}"></script>
     <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
+    gtag('config', '{{ $configuracoes->tagmanager_id }}');
     </script>
+    @endif
 </body>
 </html>

@@ -9,8 +9,7 @@ use Illuminate\Support\Collection;
 use App\Models\{
     Post,
     CatPost,
-    Parceiro,
-    User
+    Parceiro
 };
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -31,20 +30,21 @@ class WebController extends Controller
 
     public function home()
     {
-        $noticiasMain = Post::orderBy('created_at', 'DESC')->where('tipo', 'artigo')
+        $noticiasMain = Post::with(['images', 'user', 'categoriaObject'])->orderBy('created_at', 'DESC')->where('tipo', 'artigo')
                         ->postson()
                         ->limit(6)
                         ->get();
-        $noticiasSidebar = Post::orderBy('created_at', 'DESC')->where('tipo', 'artigo')
+        $noticiasSidebar = Post::with(['images', 'user', 'categoriaObject'])->orderBy('created_at', 'DESC')->where('tipo', 'artigo')
                         ->postson()
                         ->skip(6)
                         ->take(7)
                         ->get();
-        $noticiasVistos = Post::where('created_at', '>', Carbon::now()->subMonths(6))
+        $noticiasVistos = Post::with(['images', 'user', 'categoriaObject'])->orderByDesc('views')
+                        ->where('created_at', '>', Carbon::now()->subMonths(6))
                         ->where('tipo', 'artigo')
                         ->postson()
                         ->limit(3)
-                        ->get();        
+                        ->get();
         
         $head = $this->seo->render($this->configService->getConfig()->nomedosite ?? 'Informática Livre',
             $this->configService->getConfig()->descricao ?? 'Informática Livre desenvolvimento de sistemas web desde 2005',
@@ -89,7 +89,7 @@ class WebController extends Controller
 
     public function artigos()
     {
-        $posts = Post::orderBy('created_at', 'DESC')->where('tipo', '=', 'artigo')->postson()->paginate(24);
+        $posts = Post::with('images')->orderBy('created_at', 'DESC')->where('tipo', '=', 'artigo')->postson()->paginate(24);
         $categorias = CatPost::orderBy('titulo', 'ASC')->where('tipo', 'artigo')->get();
         $head = $this->seo->render('Blog - ' . $this->configService->getConfig()->nomedosite ?? 'Informática Livre',
             'Blog - ' . $this->configService->getConfig()->nomedosite,
@@ -105,20 +105,19 @@ class WebController extends Controller
 
     public function artigo(Request $request)
     {
-        $post = Post::where('slug', $request->slug)->postson()->first();
+        $post = Post::with(['images', 'user'])->where('slug', $request->slug)->postson()->firstOrFail();
         
         $categorias = CatPost::orderBy('titulo', 'ASC')
             ->where('tipo', 'artigo')
             ->get();
-        $postsMais = Post::orderBy('views', 'DESC')
+        $postsMais = Post::with('images')->orderBy('views', 'DESC')
             ->where('id', '!=', $post->id)
             ->where('tipo', 'artigo')
             ->limit(4)
             ->postson()
             ->get();
         
-        $post->views = $post->views + 1;
-        $post->save();
+        $post->increment('views');
 
         $head = $this->seo->render($post->titulo ?? 'Informática Livre',
             $post->titulo,
@@ -136,19 +135,18 @@ class WebController extends Controller
 
     public function noticia($slug)
     {
-        $post = Post::where('slug', $slug)->where('tipo', 'noticia')->postson()->first();
+        $post = Post::with(['images', 'user'])->where('slug', $slug)->where('tipo', 'noticia')->postson()->firstOrFail();
 
         $parceiros = Parceiro::orderBy('views', 'DESC')->available()->limit(6)->get();
         
-        $postsMais = Post::orderBy('views', 'DESC')
+        $postsMais = Post::with('images')->orderBy('views', 'DESC')
             ->where('id', '!=', $post->id)
             ->where('tipo', 'noticia')
             ->limit(6)
             ->postson()
             ->get();        
         
-        $post->views = $post->views + 1;
-        $post->save();        
+        $post->increment('views');        
         
         $head = $this->seo->render($post->titulo ?? 'Informática Livre',
             $post->titulo,
@@ -166,8 +164,8 @@ class WebController extends Controller
 
     public function categoria(Request $request)
     {
-        $categoria = CatPost::where('slug', '=', $request->slug)->first();
-        $posts = Post::orderBy('created_at', 'DESC')->where('categoria', '=', $categoria->id)->postson()->paginate(10);
+        $categoria = CatPost::where('slug', '=', $request->slug)->firstOrFail();
+        $posts = Post::with('images')->orderBy('created_at', 'DESC')->where('categoria', '=', $categoria->id)->postson()->paginate(10);
         $type = ($categoria->tipo == 'noticia' ? 'Notícias' : 'Artigos');
         $head = $this->seo->render($categoria->titulo . ' - ' . $type . ' - ' . $this->configService->getConfig()->nomedosite ?? 'Informática Livre',
             $categoria->titulo . ' - Blog - ' . $this->configService->getConfig()->nomedosite,
@@ -185,65 +183,41 @@ class WebController extends Controller
 
     public function pesquisa(Request $request)
     {
-        $search = $request->search;
-
+        $search = trim((string) $request->search);
         $resultado = [];
 
-        $paginas = Post::where('tipo', 'pagina')
-                ->where('content', 'LIKE', '%'.$search.'%')
-                ->where('titulo', 'LIKE', '%'.$search.'%')
-                ->postson()->limit(10)->get();
+        if ($search !== '') {
+            $posts = Post::with('images')
+                ->whereIn('tipo', ['pagina', 'artigo', 'noticia'])
+                ->where(function ($query) use ($search) {
+                    $query->where('content', 'LIKE', '%' . $search . '%')
+                        ->orWhere('titulo', 'LIKE', '%' . $search . '%');
+                })
+                ->postson()
+                ->orderByDesc('created_at')
+                ->limit(60)
+                ->get();
 
-        if(!empty($paginas) && $paginas->count() > 0){
-            foreach($paginas as $pagina){
-                $resultPagina[] =[
-                    'titulo' => $pagina->titulo,
-                    'tipo' => 'Página',
-                    'link' => route('web.pagina',['slug' => $pagina->slug]),
-                    'desc' => $pagina->content,
-                    'img'  => $pagina->cover()
+            foreach ($posts as $post) {
+                $resultado[] = [
+                    'titulo' => $post->titulo,
+                    'tipo' => match ($post->tipo) {
+                        'pagina' => 'Página',
+                        'noticia' => 'Notícia',
+                        default => 'Artigo',
+                    },
+                    'link' => match ($post->tipo) {
+                        'pagina' => route('web.pagina', ['slug' => $post->slug]),
+                        'noticia' => route('web.noticia', ['slug' => $post->slug]),
+                        default => route('web.blog.artigo', ['slug' => $post->slug]),
+                    },
+                    'desc' => $post->content,
+                    'img' => $post->cover(),
                 ];
-            } 
-            $resultado = array_merge($resultado, $resultPagina);           
+            }
         }
-        
-        $artigos = Post::where('tipo', 'artigo')
-                ->where('content', 'LIKE', '%'.$search.'%')
-                ->where('titulo', 'LIKE', '%'.$search.'%')
-                ->postson()->limit(10)->get();
 
-        if(!empty($artigos) && $artigos->count() > 0){
-            foreach($artigos as $artigo){
-                $resultArtigo[] =[
-                    'titulo' => $artigo->titulo,
-                    'tipo' => 'Artigo',
-                    'link' => route('web.blog.artigo',['slug' => $artigo->slug]),
-                    'desc' => $artigo->content,
-                    'img'  => $artigo->cover()
-                ];
-            }   
-            $resultado = array_merge($resultado, $resultArtigo);         
-        }        
-
-        $noticias = Post::where('tipo', 'noticia')
-                ->where('content', 'LIKE', '%'.$search.'%')
-                ->where('titulo', 'LIKE', '%'.$search.'%')
-                ->postson()->limit(10)->get();
-
-        if(!empty($noticias) && $noticias->count() > 0){
-            foreach($noticias as $noticia){
-                $resultNoticia[] =[
-                    'titulo' => $noticia->titulo,
-                    'tipo' => 'Notícia',
-                    'link' => route('web.noticia',['slug' => $noticia->slug]),
-                    'desc' => $noticia->content,
-                    'img'  => $noticia->cover()
-                ];
-            } 
-            $resultado = array_merge($resultado, $resultNoticia);           
-        }
-        
-        $head = $this->seo->render('Pesquisa por ' . $request->search ?? 'Informática Livre',
+        $head = $this->seo->render('Pesquisa por ' . $search,
             'Pesquisa - ' . $this->configService->getConfig()->nomedosite,
             route('web.pesquisa'),
             $this->configService->getMetaImg() ?? 'https://informaticalivre.com/media/metaimg.jpg'
@@ -273,10 +247,8 @@ class WebController extends Controller
 
     public function pagina($slug)
     {
-        $clientesCount = User::where('client', 1)->count();
-        $post = Post::where('slug', $slug)->where('tipo', 'pagina')->postson()->first();        
-        $post->views = $post->views + 1;
-        $post->save();
+        $post = Post::with(['images', 'user'])->where('slug', $slug)->where('tipo', 'pagina')->postson()->firstOrFail();
+        $post->increment('views');
 
         $head = $this->seo->render($post->titulo ?? 'Informática Livre',
             $post->titulo,
@@ -287,9 +259,57 @@ class WebController extends Controller
         return view('web.'.$this->configService->getConfig()->template.'.pagina', [
             'head' => $head,
             'post' => $post,
-            'clientesCount' => $clientesCount
         ]);
-    }    
+    }
+
+    public function noticias()
+    {
+        $posts = Post::with('images')->orderBy('created_at', 'DESC')->where('tipo', 'noticia')->postson()->paginate(24);
+        $categorias = CatPost::orderBy('titulo', 'ASC')->where('tipo', 'noticia')->get();
+        $head = $this->seo->render('Notícias - ' . $this->configService->getConfig()->nomedosite,
+            'Notícias - ' . $this->configService->getConfig()->nomedosite,
+            route('web.noticias'),
+            $this->configService->getMetaImg() ?? 'https://informaticalivre.com/media/metaimg.jpg'
+        );
+
+        return view('web.'.$this->configService->getConfig()->template.'.blog.artigos', [
+            'head' => $head,
+            'posts' => $posts,
+            'categorias' => $categorias,
+        ]);
+    }
+
+    public function parceiros()
+    {
+        $parceiros = Parceiro::orderBy('name', 'ASC')->available()->paginate(24);
+        $head = $this->seo->render('Parceiros - ' . $this->configService->getConfig()->nomedosite,
+            'Conheça os parceiros do ' . $this->configService->getConfig()->nomedosite,
+            route('web.parceiros'),
+            $this->configService->getMetaImg() ?? 'https://informaticalivre.com/media/metaimg.jpg'
+        );
+
+        return view('web.'.$this->configService->getConfig()->template.'.parceiros', [
+            'head' => $head,
+            'parceiros' => $parceiros,
+        ]);
+    }
+
+    public function parceiro($slug)
+    {
+        $parceiro = Parceiro::where('slug', $slug)->available()->firstOrFail();
+        $parceiro->increment('views');
+
+        $head = $this->seo->render($parceiro->name . ' - ' . $this->configService->getConfig()->nomedosite,
+            strip_tags((string) $parceiro->content),
+            route('web.parceiro', ['slug' => $parceiro->slug]),
+            $parceiro->cover()
+        );
+
+        return view('web.'.$this->configService->getConfig()->template.'.parceiro', [
+            'head' => $head,
+            'parceiro' => $parceiro,
+        ]);
+    }
     
     public function atendimento()
     {
@@ -306,9 +326,19 @@ class WebController extends Controller
 
     public function sitemap()
     {
-        $url = $this->configService->getConfig()->sitemap;
-        $data = file_get_contents($url);
-        return response($data, 200, ['Content-Type' => 'application/xml']);
+        try {
+            $url = $this->configService->getConfig()->sitemap;
+            $data = file_get_contents($url);
+
+            if ($data === false) {
+                abort(503, 'Sitemap indisponível no momento.');
+            }
+
+            return response($data, 200, ['Content-Type' => 'application/xml']);
+        } catch (\Throwable $e) {
+            report($e);
+            abort(503, 'Sitemap indisponível no momento.');
+        }
     }
     
 }

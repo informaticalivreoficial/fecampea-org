@@ -84,6 +84,7 @@ class AppServiceProvider extends ServiceProvider
                 return CatPost::where('tipo', 'artigo')
                     ->available()
                     ->whereNotNull('id_pai')
+                    ->withCount('posts')
                     ->get();
             });
         } catch (\Throwable $e) {
