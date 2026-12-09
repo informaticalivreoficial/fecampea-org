@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Parceiro as ParceiroRequest;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Cidades;
-use App\Models\Estados;
 use Illuminate\Http\Request;
 use App\Models\Parceiro;
 use App\Models\ParceiroGb;
@@ -28,12 +26,7 @@ class ParceiroController extends Controller
 
     public function create()
     {
-        $estados = Estados::orderBy('estado_nome', 'ASC')->get();
-        $cidades = Cidades::orderBy('cidade_nome', 'ASC')->get();
-        return view('admin.parceiros.create',[
-            'estados' => $estados,
-            'cidades' => $cidades
-        ]);
+        return view('admin.parceiros.create');
     }
 
     public function store(ParceiroRequest $request)
@@ -76,13 +69,9 @@ class ParceiroController extends Controller
 
     public function edit($id)
     {
-        $estados = Estados::orderBy('estado_nome', 'ASC')->get();
-        $cidades = Cidades::orderBy('cidade_nome', 'ASC')->get();
         $parceiro = Parceiro::where('id', $id)->first();    
         return view('admin.parceiros.edit', [
             'parceiro' => $parceiro,
-            'estados' => $estados,
-            'cidades' => $cidades
         ]);
     }
 
@@ -137,12 +126,6 @@ class ParceiroController extends Controller
         $parceiro->status = $request->status;
         $parceiro->save();
         return response()->json(['success' => true]);
-    }
-
-    public function fetchCity(Request $request)
-    {
-        $data['cidades'] = Cidades::where("estado_id",$request->estado_id)->get(["cidade_nome", "cidade_id"]);
-        return response()->json($data);
     }
 
     public function imageSetCover(Request $request)

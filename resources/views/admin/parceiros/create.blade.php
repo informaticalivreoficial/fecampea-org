@@ -130,34 +130,20 @@ $config = [
                         <div class="row mb-2">
                             <div class="col-12 col-md-4 col-lg-4"> 
                                 <div class="form-group">
-                                    <label class="labelforms text-muted"><b>*Estado:</b></label>
-                                    <select id="state-dd" class="form-control" name="uf">
-                                        @if(!empty($estados))
-                                            <option value="">Selecione o Estado</option>
-                                            @foreach($estados as $estado)
-                                                <option value="{{$estado->estado_id}}" {{ (old('uf') == $estado->estado_id ? 'selected' : '') }}>{{$estado->estado_nome}}</option>
-                                            @endforeach                                                                        
-                                        @endif
-                                    </select>
+                                    <label class="labelforms text-muted"><b>*Estado (UF):</b></label>
+                                    <input type="text" class="form-control text-uppercase" name="uf" maxlength="2" placeholder="Ex.: SP" value="{{old('uf')}}" data-cep-uf>
                                 </div>
                             </div>
                             <div class="col-12 col-md-4 col-lg-4"> 
                                 <div class="form-group">
                                     <label class="labelforms text-muted"><b>*Cidade:</b></label>
-                                    <select id="city-dd" class="form-control" name="cidade">
-                                        @if(!empty($cidades)))
-                                            <option value="">Selecione o Estado</option>
-                                            @foreach($cidades as $cidade)
-                                                <option value="{{$cidade->cidade_id}}" {{ (old('cidade') == $cidade->cidade_id ? 'selected' : '') }}>{{$cidade->cidade_nome}}</option>                                                                   
-                                            @endforeach                                                                        
-                                        @endif
-                                    </select>
+                                    <input type="text" class="form-control" name="cidade" placeholder="Cidade" value="{{old('cidade')}}" data-cep-cidade>
                                 </div>
                             </div>
                             <div class="col-12 col-md-4 col-lg-4"> 
                                 <div class="form-group">
                                     <label class="labelforms text-muted"><b>Bairro:</b></label>
-                                    <input type="text" class="form-control" placeholder="Bairro" name="bairro" value="{{old('bairro')}}">
+                                    <input type="text" class="form-control" placeholder="Bairro" name="bairro" value="{{old('bairro')}}" data-cep-bairro>
                                 </div>
                             </div>
                         </div>
@@ -165,7 +151,7 @@ $config = [
                             <div class="col-12 col-md-6 col-lg-5"> 
                                 <div class="form-group">
                                     <label class="labelforms text-muted"><b>Endereço:</b></label>
-                                    <input type="text" class="form-control" placeholder="Endereço Completo" name="rua" value="{{old('rua')}}">
+                                    <input type="text" class="form-control" placeholder="Endereço Completo" name="rua" data-cep-rua value="{{old('rua')}}">
                                 </div>
                             </div>
                             <div class="col-12 col-md-6 col-lg-2"> 
@@ -183,7 +169,7 @@ $config = [
                             <div class="col-12 col-md-6 col-lg-2"> 
                                 <div class="form-group">
                                     <label class="labelforms text-muted"><b>CEP:</b></label>
-                                    <input type="text" class="form-control mask-zipcode" placeholder="Digite o CEP" name="cep" value="{{old('cep')}}">
+                                    <input type="text" class="form-control mask-zipcode" placeholder="Digite o CEP" name="cep" data-cep autocomplete="postal-code" value="{{old('cep')}}">
                                 </div>
                             </div>
                         </div>
@@ -544,27 +530,6 @@ $config = [
                 alwaysShowClose: true
             });
         });    
-
-        $('#state-dd').on('change', function () {
-            var idState = this.value;
-            $("#city-dd").html('Carregando...');
-            $.ajax({
-                url: "{{route('parceiros.fetchCity')}}",
-                type: "POST",
-                data: {
-                    estado_id: idState,
-                    _token: '{{csrf_token()}}'
-                },
-                dataType: 'json',
-                success: function (res) {
-                    $('#city-dd').html('<option value="">Selecione a cidade</option>');
-                    $.each(res.cidades, function (key, value) {
-                        $("#city-dd").append('<option value="' + value
-                            .cidade_id + '">' + value.cidade_nome + '</option>');
-                    });
-                }
-            });
-        }); 
 
         //tag input
         function onAddTag(tag) {

@@ -21,38 +21,6 @@ function Words($String, $Limite, $Pointer = null) {
 
 
 
-// pega o nome da cidade a partir de um ID relacionado
-// function getCidade($id, $tabela)
-// {
-//     if (empty($id) && empty($tabela)) {
-//         return null;
-//     }
-//     $cidade = Illuminate\Support\Facades\DB::table(''.$tabela.'')->where('cidade_id', '=', $id)->get();
-//     if(!empty($cidade)){
-//         return $cidade[0]->cidade_nome;
-//     }else{
-//         return null;
-//     }
-// }
-
-// pega o nome da cidade a partir de um ID relacionado
-// function getEstado($id, $tabela, $campo = null)
-// {
-//     if (empty($id) && empty($tabela)) {
-//         return null;
-//     }
-//     $estado = Illuminate\Support\Facades\DB::table(''.$tabela.'')->where('estado_id', '=', $id)->get();
-//     if(!empty($estado)){
-//         if($campo == null){
-//             return $estado[0]->estado_nome;
-//         }else{
-//             return $estado[0]->{$campo};
-//         }
-//     }else{
-//         return null;
-//     }
-// }
-
 /*****************************
     FUNÇÃO PARA PEGAR SOMENTE O USUÁRIO DA URL FACEBOOK
 *****************************/

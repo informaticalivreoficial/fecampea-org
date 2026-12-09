@@ -61,7 +61,7 @@
                                     , {{$user->bairro}}
                                 @endif
                                 @if($user->rua != '' || $user->num != '' || $user->bairro != '')
-                                    - {{ \App\Helpers\Cidade::getCidadeNome($user->cidade, 'cidades') ?? '' }}
+                                    - {{ $user->cidade ? $user->cidade . ($user->uf ? '/' . $user->uf : '') : '' }}
                                 @endif
                             </li>
                             @if($user->telefone)

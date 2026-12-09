@@ -160,37 +160,20 @@ $config1 = [
                                             <div class="row mb-2">
                                                 <div class="col-12 col-md-4 col-lg-4"> 
                                                     <div class="form-group">
-                                                        <label class="labelforms"><b>Estado:</b></label>
-                                                        <select id="state-dd" class="form-control text-muted" name="uf">
-                                                            @if(!empty($estados))
-                                                                <option value="">Selecione o Estado</option>
-                                                                @foreach($estados as $estado)
-                                                                    <option value="{{$estado->estado_id}}" {{ (old('uf') == $estado->estado_id ? 'selected' : ($config->uf == $estado->estado_id ? 'selected' : '')) }}>{{$estado->estado_nome}}</option>
-                                                                @endforeach                                                                        
-                                                            @endif
-                                                        </select>
+                                                        <label class="labelforms"><b>Estado (UF):</b></label>
+                                                        <input type="text" class="form-control text-muted text-uppercase" name="uf" maxlength="2" placeholder="Ex.: SP" value="{{old('uf') ?? $config->uf}}" data-cep-uf>
                                                     </div>
                                                 </div>
                                                 <div class="col-12 col-md-4 col-lg-4"> 
                                                     <div class="form-group">
                                                         <label class="labelforms"><b>Cidade:</b></label>
-                                                        <select id="city-dd" class="form-control text-muted" name="cidade">
-                                                            @if(!empty($cidades) && !empty($config->cidade) && $config->uf != null)
-                                                                @foreach($cidades as $cidade)
-                                                                <option value="{{$cidade->cidade_id}}" 
-                                                                        {{ (old('cidade') == $cidade->cidade_id ? 'selected' : 
-                                                                        ($config->cidade == $cidade->cidade_id ? 'selected' : '')) }}>{{$cidade->cidade_nome}}</option>
-                                                                @endforeach
-                                                            @else  
-                                                            <option value="">Selecione o Estado</option>
-                                                            @endif
-                                                        </select>
+                                                        <input type="text" class="form-control text-muted" name="cidade" placeholder="Cidade" value="{{old('cidade') ?? $config->cidade}}" data-cep-cidade>
                                                     </div>
                                                 </div>
                                                 <div class="col-12 col-md-4 col-lg-4"> 
                                                     <div class="form-group">
                                                         <label class="labelforms"><b>Bairro:</b></label>
-                                                        <input type="text" class="form-control text-muted" placeholder="Bairro" name="bairro" value="{{old('bairro') ?? $config->bairro}}">
+                                                        <input type="text" class="form-control text-muted" placeholder="Bairro" name="bairro" value="{{old('bairro') ?? $config->bairro}}" data-cep-bairro>
                                                     </div>
                                                 </div>
                                             </div>
@@ -198,7 +181,7 @@ $config1 = [
                                                 <div class="col-12 col-md-6 col-lg-5"> 
                                                     <div class="form-group">
                                                         <label class="labelforms"><b>Endereço:</b></label>
-                                                        <input type="text" class="form-control text-muted" placeholder="Endereço Completo" name="rua" value="{{old('rua') ?? $config->rua}}">
+                                                        <input type="text" class="form-control text-muted" placeholder="Endereço Completo" name="rua" data-cep-rua value="{{old('rua') ?? $config->rua}}">
                                                     </div>
                                                 </div>
                                                 <div class="col-12 col-md-6 col-lg-2"> 
@@ -216,7 +199,7 @@ $config1 = [
                                                 <div class="col-12 col-md-6 col-lg-2"> 
                                                     <div class="form-group">
                                                         <label class="labelforms"><b>CEP:</b></label>
-                                                        <input type="text" class="form-control text-muted mask-zipcode" placeholder="Digite o CEP" name="cep" value="{{old('cep') ?? $config->cep}}">
+                                                        <input type="text" class="form-control text-muted mask-zipcode" placeholder="Digite o CEP" name="cep" data-cep autocomplete="postal-code" value="{{old('cep') ?? $config->cep}}">
                                                     </div>
                                                 </div>
                                             </div>
@@ -729,27 +712,6 @@ $config1 = [
         document.getElementById("img-imgheader").addEventListener("change", readImageImgheader, false);
                     
        
-        $('#state-dd').on('change', function () {
-            var idState = this.value;
-            $("#city-dd").html('');
-            $.ajax({
-                url: "{{route('configuracoes.fetchCity')}}",
-                type: "POST",
-                data: {
-                    estado_id: idState,
-                    _token: '{{csrf_token()}}'
-                },
-                dataType: 'json',
-                success: function (res) {
-                    $('#city-dd').html('<option value="">Selecione a cidade</option>');
-                    $.each(res.cidades, function (key, value) {
-                        $("#city-dd").append('<option value="' + value
-                            .cidade_id + '">' + value.cidade_nome + '</option>');
-                    });
-                }
-            });
-        });
-        
         //tag input
         function onAddTag(tag) {
             alert("Adicionar uma Tag: " + tag);

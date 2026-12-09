@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\Storage;
 use App\Http\Requests\Admin\User as UserRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use App\Models\Cidades;
-use App\Models\Estados;
 use App\Models\User;
 use Carbon\Carbon;
 
@@ -48,21 +46,9 @@ class UserController extends Controller
         return response()->json(['success' => true]);
     }
 
-    public function fetchCity(Request $request)
-    {
-        $data['cidades'] = Cidades::where("estado_id",$request->estado_id)->get(["cidade_nome", "cidade_id"]);
-        return response()->json($data);
-    } 
-    
     public function create()
     {
-        $estados = Estados::orderBy('estado_nome', 'ASC')->get();
-        $cidades = Cidades::orderBy('cidade_nome', 'ASC')->get();        
-
-        return view('admin.users.create',[
-            'estados' => $estados,
-            'cidades' => $cidades
-        ]);
+        return view('admin.users.create');
     }
     
     public function store(UserRequest $request)
@@ -83,13 +69,9 @@ class UserController extends Controller
     public function edit($id)
     {
         $user = User::where('id', $id)->first();    
-        $estados = Estados::orderBy('estado_nome', 'ASC')->get();
-        $cidades = Cidades::orderBy('cidade_nome', 'ASC')->get(); 
         
         return view('admin.users.edit', [
             'user' => $user,
-            'estados' => $estados,
-            'cidades' => $cidades
         ]);
     }
 

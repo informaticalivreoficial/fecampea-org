@@ -33,8 +33,8 @@ class CreateParceirosTable extends Migration
             $table->string('num')->nullable();
             $table->string('complemento')->nullable();
             $table->string('bairro')->nullable();
-            $table->integer('uf')->nullable();
-            $table->integer('cidade')->nullable();
+            $table->string('uf', 2)->nullable();
+            $table->string('cidade', 120)->nullable();
 
             /** contact */
             $table->string('telefone')->nullable();

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\EmailController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\CatPostController;
+use App\Http\Controllers\Admin\CepController;
 use App\Http\Controllers\Admin\ConfigController;
 use App\Http\Controllers\Admin\NewsletterController;
 use App\Http\Controllers\Admin\ParceiroController;
@@ -30,7 +31,7 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
     Route::get('/blog/artigo/{slug}', [WebController::class, 'artigo'])->name('blog.artigo');
     Route::get('/blog/categoria/{slug}', [WebController::class, 'categoria'])->name('blog.categoria');
     Route::get('/blog', [WebController::class, 'artigos'])->name('blog.artigos');
-    Route::match(['get', 'post'],'/blog/pesquisar', [WebController::class, 'searchBlog'])->name('blog.searchBlog');
+    Route::match(['get', 'post'],'/blog/pesquisar', [WebController::class, 'pesquisa'])->name('blog.searchBlog');
 
     //*************************************** Páginas *******************************************/
     Route::get('/pagina/{slug}', [WebController::class, 'pagina'])->name('pagina');
@@ -54,6 +55,9 @@ Route::group(['namespace' => 'Web', 'as' => 'web.'], function () {
 });
 
 Route::prefix('admin')->middleware('auth')->group( function(){
+
+    //******************************* ViaCEP *********************************************/
+    Route::get('cep/{cep}', [CepController::class, 'show'])->name('cep.show')->where('cep', '[0-9]{8}');
 
     //******************************* Newsletter *********************************************/
     Route::match(['post', 'get'], 'listas/padrao', [NewsletterController::class, 'padraoMark'])->name('listas.padrao');
@@ -85,7 +89,6 @@ Route::prefix('admin')->middleware('auth')->group( function(){
     Route::get('slides', [SlideController::class, 'index'])->name('slides.index');
 
     //******************** Parceiros *********************************************/
-    Route::match(['post', 'get'], 'parceiros/fetchCity', [ParceiroController::class, 'fetchCity'])->name('parceiros.fetchCity');
     Route::get('parceiros/set-status', [ParceiroController::class, 'parceiroSetStatus'])->name('parceiros.parceiroSetStatus');
     Route::post('parceiros/image-set-cover', [ParceiroController::class, 'imageSetCover'])->name('parceiros.imageSetCover');
     Route::delete('parceiros/image-remove', [ParceiroController::class, 'imageRemove'])->name('parceiros.imageRemove');
@@ -101,7 +104,6 @@ Route::prefix('admin')->middleware('auth')->group( function(){
     Route::get('gerarxml', [SitemapController::class, 'gerarxml'])->name('gerarxml');
 
     //******************** Configurações ***************************************/
-    Route::match(['post', 'get'], 'configuracoes/fetchCity', [ConfigController::class, 'fetchCity'])->name('configuracoes.fetchCity');
     Route::put('configuracoes/{config}', [ConfigController::class, 'update'])->name('configuracoes.update');
     Route::get('configuracoes', [ConfigController::class, 'editar'])->name('configuracoes.editar');
 
@@ -137,7 +139,6 @@ Route::prefix('admin')->middleware('auth')->group( function(){
 
     //*********************** Usuários *******************************************/
     Route::match(['get', 'post'], 'usuarios/pesquisa', [UserController::class, 'search'])->name('users.search');
-    Route::match(['post', 'get'], 'usuarios/fetchCity', [UserController::class, 'fetchCity'])->name('users.fetchCity');
     Route::delete('usuarios/deleteon', [UserController::class, 'deleteon'])->name('users.deleteon');
     Route::get('usuarios/set-status', [UserController::class, 'userSetStatus'])->name('users.userSetStatus');
     Route::get('usuarios/delete', [UserController::class, 'delete'])->name('users.delete');
