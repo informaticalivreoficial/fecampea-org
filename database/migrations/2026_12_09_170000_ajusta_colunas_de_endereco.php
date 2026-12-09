@@ -23,10 +23,29 @@ return new class extends Migration
                 continue;
             }
 
+            // Bancos antigos ainda podem ter as tabelas de cidades/estados.
+            // Nesse caso, converte os IDs para nome da cidade e sigla da UF
+            // antes de alterar o tipo das colunas, preservando o endereço.
+            if (Schema::hasTable('cidades') && Schema::hasColumn('cidades', 'cidade_id')) {
+                DB::statement("
+                    UPDATE `{$table}` t
+                    INNER JOIN `cidades` c ON c.cidade_id = t.cidade
+                    SET t.cidade = c.cidade_nome
+                ");
+            }
+
+            if (Schema::hasTable('estados') && Schema::hasColumn('estados', 'estado_id')) {
+                DB::statement("
+                    UPDATE `{$table}` t
+                    INNER JOIN `estados` e ON e.estado_id = t.uf
+                    SET t.uf = e.estado_uf
+                ");
+            }
+
             DB::statement("ALTER TABLE `{$table}` MODIFY `uf` VARCHAR(2) NULL, MODIFY `cidade` VARCHAR(120) NULL");
 
-            // IDs antigos de estados/cidades não fazem mais sentido sem as
-            // tabelas de referência. Limpa apenas valores numéricos.
+            // Valores numéricos que não puderam ser convertidos perdem o
+            // sentido sem as tabelas de referência.
             DB::table($table)->whereRaw('`uf` REGEXP "^[0-9]+$"')->update(['uf' => null]);
             DB::table($table)->whereRaw('`cidade` REGEXP "^[0-9]+$"')->update(['cidade' => null]);
         }
