@@ -97,12 +97,39 @@ Mantenha este arquivo atualizado ao concluir tarefas estruturais, correções de
 - Criado `AGENTS.md` com o guia rápido para qualquer agente.
 - Criado este `HISTORICO.md`.
 
+### Endereços com ViaCEP (substituição de estados/cidades)
+
+- As migrations, seeders, models, repositórios e services de `estados`/`cidades` foram removidos.
+- As colunas `uf` e `cidade` de `users`, `parceiros` e `configuracoes` passaram de inteiros (IDs) para `VARCHAR` (sigla e nome).
+- Os formulários do painel agora usam `uf` (2 letras) e `cidade` (texto livre), preenchidos automaticamente pela API do ViaCEP.
+- Criado `Admin\CepController` com validação, cache de 30 dias e tratamento de indisponibilidade. A rota é `admin/cep/{cep}`.
+- Criado o parcial `resources/views/admin/partials/cep-script.blade.php`, carregado pelo layout do AdminLTE. Qualquer campo com `data-cep` dispara a consulta; os campos com `data-cep-rua`, `data-cep-bairro`, `data-cep-cidade` e `data-cep-uf` são preenchidos.
+- Endereços antigos com IDs numéricos foram limpos pela migration, pois as tabelas de referência não existem mais.
+
+### Correções de frontend, SEO e desempenho
+
+- Rotas públicas que apontavam para métodos inexistentes (`noticias`, `parceiros`, `parceiro`, `searchBlog`) foram corrigidas.
+- Slugs inválidos de artigo, notícia, página e categoria agora retornam `404` em vez de `500`.
+- Criadas as views públicas de listagem e detalhe de parceiros.
+- A busca passou a usar `OR` entre título e conteúdo e uma única consulta; o link "Ver Mais" dos resultados foi corrigido.
+- A listagem de categorias agora usa a rota correta para notícias e artigos.
+- O layout público agora usa o ID `G-...` de `Configuracoes::tagmanager_id` no `gtag('config')`; antes havia um ID fixo e o Google Analytics não coletava.
+- O `Seo` deixou de usar o nome fixo "Super Passeios" e só inclui `fb:app_id` quando o valor é numérico. O nome do site vem de `config('app.site_name')`.
+- Imagens de capa não fazem mais um `HEAD` no R2 a cada exibição, e as relações `images`, `user` e `categoriaObject` são carregadas antecipadamente nas listagens.
+- As páginas de artigo, notícia e página não quebram mais quando o autor foi removido.
+- A tela de status de slides ganhou o método `slideSetStatus`, que estava faltando.
+
+### Reparo de banco local
+
+- A base local havia sido importada sem chaves primárias e sem `AUTO_INCREMENT` na maioria das tabelas, o que fazia os CRUDs do painel falharem ao inserir registros.
+- Criada a migration `2026_12_09_180000_repara_chaves_primarias`, que verifica cada tabela e recria a chave primária somente quando necessário.
+
 ## Pendências e observações
 
 1. **Produção:** conferir se `Configuracoes::tagmanager_id` está com o ID `G-...` e se `analytics_view` aponta para a property GA4 correta.
 2. **Produção:** garantir `ANALYTICS_PROPERTY_ID`, `ANALYTICS_CREDENTIALS_BASE64`, `R2_*` e `MAILTRAP_*` no `.env`.
 3. **Produção:** rodar `composer dump-autoload` após a mudança do helper para `autoload.files`.
-4. **Banco local:** a tabela `post_gb` não existe no banco de desenvolvimento atual, embora as migrations a criem; `estados`/`cidades` também podem faltar. As telas agora toleram a ausência dessas tabelas, mas a galeria de imagens e a seleção de cidades só funcionam após rodar as migrations/importar os dados.
+4. **Banco local:** a base foi reparada com a migration de chaves primárias. Se `post_gb` ou outra tabela ainda estiver ausente, rode `php artisan migrate`; a galeria de imagens depende dela.
 5. **Mailtrap:** o remetente precisa pertencer a um domínio verificado na conta. Hoje o projeto usa `atendimento@sportplan.com.br`.
 6. **Analytics:** a conta de serviço precisa ter acesso de leitura à property GA4. O erro de permissão é exibido no painel com orientação.
 7. **Segurança:** as credenciais do `.env` não devem ser comitadas. O `.gitignore` já protege o arquivo; revise antes de publicar o repositório.
