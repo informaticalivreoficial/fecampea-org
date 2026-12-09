@@ -23,7 +23,7 @@ class AnalyticsService
      */
     public function dashboard(int $days = 180): array
     {
-        $days = in_array($days, [7, 30, 90, 180, 365], true) ? $days : 180;
+        $days = in_array($days, [7, 30, 90, 180, 365, 1825], true) ? $days : 180;
         $propertyId = $this->propertyId();
 
         if (!$propertyId) {
@@ -245,6 +245,7 @@ class AnalyticsService
             30 => 'Últimos 30 dias',
             90 => 'Últimos 90 dias',
             365 => 'Últimos 12 meses',
+            1825 => 'Histórico completo',
             default => 'Últimos 6 meses',
         };
     }

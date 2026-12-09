@@ -82,7 +82,7 @@ Mantenha este arquivo atualizado ao concluir tarefas estruturais, correções de
 - Criado `App\Services\AnalyticsService`.
 - `AdminController` e `resources/views/admin/dashboard.blade.php` refatorados.
 - Dashboard agora mostra: usuários ativos, visualizações, sessões, tempo médio, engajamento, usuários em tempo real, gráfico do período, navegadores, países, origens de tráfego, páginas mais visitadas e resumo de conteúdo/newsletter/usuários.
-- Adicionado seletor de período (7/30/90/180/365 dias).
+- Adicionado seletor de período (7/30/90/180/365 dias e histórico completo).
 - Campos de configuração do GA4 no painel foram renomeados e documentados.
 
 ### Correções adicionais

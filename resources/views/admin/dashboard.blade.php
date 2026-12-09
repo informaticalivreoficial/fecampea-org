@@ -36,7 +36,7 @@
                     <form method="GET" action="{{ route('home') }}" class="form-inline">
                         <label class="mr-2 mb-0 text-muted small">Período</label>
                         <select name="periodo" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
-                            @foreach([7 => 'Últimos 7 dias', 30 => 'Últimos 30 dias', 90 => 'Últimos 90 dias', 180 => 'Últimos 6 meses', 365 => 'Últimos 12 meses'] as $dias => $label)
+                            @foreach([7 => 'Últimos 7 dias', 30 => 'Últimos 30 dias', 90 => 'Últimos 90 dias', 180 => 'Últimos 6 meses', 365 => 'Últimos 12 meses', 1825 => 'Histórico completo'] as $dias => $label)
                                 <option value="{{ $dias }}" @selected($periodo === $dias)>{{ $label }}</option>
                             @endforeach
                         </select>
