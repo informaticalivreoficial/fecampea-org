@@ -260,7 +260,7 @@
     </script>
 
     @hasSection('js')
-        @yield('js')
+        @yield('js') 
     @endif
     
     <script async src="https://www.googletagmanager.com/gtm.js?id=G-SZFR4NYCF5"></script>
