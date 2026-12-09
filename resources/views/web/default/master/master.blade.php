@@ -263,14 +263,11 @@
         @yield('js')
     @endif
     
-    @if(!empty($configuracoes->tagmanager_id))
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ $configuracoes->tagmanager_id }}"></script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=G-SZFR4NYCF5"></script>
     <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', '{{ $configuracoes->tagmanager_id }}');
     </script>
-    @endif
 </body>
 </html>
