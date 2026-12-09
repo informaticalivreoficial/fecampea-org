@@ -6,6 +6,7 @@ use App\Models\CatPost;
 use App\Models\Post;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\URL;
@@ -30,31 +31,54 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //URL::forceScheme('https');
         Schema::defaultStringLength(191);
         Blade::aliasComponent('admin.components.message', 'message');
+        Paginator::useBootstrap();
 
-        $configuracoes = \App\Models\Configuracoes::find(1); 
-        View()->share('configuracoes', $configuracoes);
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
 
-        //Categorias de Notícias
-        $catnoticias = CatPost::where('tipo', 'artigo')
+        View::composer(['web.*', 'admin.*', 'adminlte::*', 'errors.*', 'errors::*'], function ($view) {
+            try {
+                $catnoticias = CatPost::where('tipo', 'artigo')
                         ->available()
                         ->whereNotNull('id_pai')
                         ->get();
-        View()->share('catnoticias', $catnoticias);
 
-        //Páginas
-        $Paginas = Post::where('tipo', 'pagina')
+                $Paginas = Post::where('tipo', 'pagina')
                         ->postson()
                         ->get();
-        View()->share('Paginas', $Paginas);
 
-        $crowlerVersiculo = new Client();
-        $url  = 'https://www.bibliaon.com/versiculo_do_dia/';
-        $versiculo = $crowlerVersiculo->request('GET', $url);
-        View()->share('versiculo', $versiculo->filter('.v_dia .color-box p')->text());
+                $crowlerVersiculo = new Client();
+                $url  = 'https://www.bibliaon.com/versiculo_do_dia/';
+                $versiculo = $crowlerVersiculo->request('GET', $url);
+
+                $configuracoes = \App\Models\Configuracoes::find(1);
+                
+            } catch (\Throwable $e) {
+                $Links = collect();
+                $configuracoes = null;
+                $catnoticias = collect();
+                $Paginas = collect();
+                $versiculo = null;
+            }
+
+            $view->with([
+                'configuracoes' => $configuracoes,
+                'catnoticias' => $catnoticias,
+                'Paginas' => $Paginas,
+                'versiculo' => $versiculo ? $versiculo->filter('.v_dia .color-box p')->text() : null,
+            ]);
+        });
+
         
-        Paginator::useBootstrap();
+
+       
+
+        
+        View()->share('versiculo', );
+        
+        
     }
 }

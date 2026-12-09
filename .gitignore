@@ -15,5 +15,10 @@ yarn-error.log
 /.idea
 /.vscode
 /arquivos_locais
-/nbproject/private/
-/nbproject
+/public/sitemap.xml
+opencode.json
+/.opencode
+AGENTS.md
+/postman
+/docs
+HISTORICO.md
