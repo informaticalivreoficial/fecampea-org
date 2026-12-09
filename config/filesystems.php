@@ -63,7 +63,8 @@ return [
             'endpoint' => env('R2_ENDPOINT', 'https://'.env('R2_ACCOUNT_ID').'.r2.cloudflarestorage.com'),
             'use_path_style_endpoint' => env('R2_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
-            // Prefixo do site dentro do bucket (ex.: "sportplan"). Sem barra.
+            // Prefixo do site dentro do bucket (ex.: "fecampea"). Usado por
+            // storage_prefix() em app/Helpers/funcoesGlobais.php. Sem barra.
             'site_prefix' => env('R2_ROOT', ''),
         ],
 

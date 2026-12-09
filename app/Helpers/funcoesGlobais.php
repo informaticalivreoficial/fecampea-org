@@ -105,3 +105,19 @@ function Words($String, $Limite, $Pointer = null) {
 //     return $valor;
 // }
 
+
+/**
+ * Prefixo de armazenamento do site dentro do bucket (ex.: "fecampea/").
+ * Mantém o padrão das imagens já gravadas no banco, que usam o prefixo do site.
+ * Retorna string vazia quando o disco padrão não é o R2.
+ */
+function storage_prefix(): string
+{
+    if (config('filesystems.default') !== 'r2') {
+        return '';
+    }
+
+    $prefix = trim((string) config('filesystems.disks.r2.site_prefix', ''), '/');
+
+    return $prefix === '' ? '' : $prefix . '/';
+}
