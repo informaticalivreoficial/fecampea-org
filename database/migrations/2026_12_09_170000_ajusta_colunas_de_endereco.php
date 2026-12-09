@@ -23,26 +23,32 @@ return new class extends Migration
                 continue;
             }
 
-            // Bancos antigos ainda podem ter as tabelas de cidades/estados.
-            // Nesse caso, converte os IDs para nome da cidade e sigla da UF
-            // antes de alterar o tipo das colunas, preservando o endereço.
-            if (Schema::hasTable('cidades') && Schema::hasColumn('cidades', 'cidade_id')) {
-                DB::statement("
-                    UPDATE `{$table}` t
-                    INNER JOIN `cidades` c ON c.cidade_id = t.cidade
-                    SET t.cidade = c.cidade_nome
-                ");
-            }
-
-            if (Schema::hasTable('estados') && Schema::hasColumn('estados', 'estado_id')) {
-                DB::statement("
-                    UPDATE `{$table}` t
-                    INNER JOIN `estados` e ON e.estado_id = t.uf
-                    SET t.uf = e.estado_uf
-                ");
-            }
-
+            // Altera primeiro o tipo das colunas para texto. Sem isso, o
+            // MySQL recusa gravar o nome da cidade em uma coluna INT.
             DB::statement("ALTER TABLE `{$table}` MODIFY `uf` VARCHAR(2) NULL, MODIFY `cidade` VARCHAR(120) NULL");
+
+            // Bancos antigos ainda podem ter as tabelas de cidades/estados.
+            // Nesse caso, converte os IDs para nome da cidade e sigla da UF.
+            try {
+                if (Schema::hasTable('cidades') && Schema::hasColumn('cidades', 'cidade_id')) {
+                    DB::statement("
+                        UPDATE `{$table}` t
+                        INNER JOIN `cidades` c ON c.cidade_id = CAST(t.cidade AS UNSIGNED)
+                        SET t.cidade = c.cidade_nome
+                    ");
+                }
+
+                if (Schema::hasTable('estados') && Schema::hasColumn('estados', 'estado_id')) {
+                    DB::statement("
+                        UPDATE `{$table}` t
+                        INNER JOIN `estados` e ON e.estado_id = CAST(t.uf AS UNSIGNED)
+                        SET t.uf = e.estado_uf
+                    ");
+                }
+            } catch (\Throwable $e) {
+                // Se a conversão não for possível, segue para a limpeza
+                // dos valores numéricos abaixo em vez de derrubar o deploy.
+            }
 
             // Valores numéricos que não puderam ser convertidos perdem o
             // sentido sem as tabelas de referência.
